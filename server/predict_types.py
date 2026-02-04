@@ -1,3 +1,4 @@
+import os
 import string
 import re
 import transformers
@@ -10,7 +11,6 @@ import numpy as np
 maxlen = 512
 per_types = ['ENFJ','ENFP','ENTJ','ENTP','ESFJ','ESFP','ESTJ','ESTP','INFJ','INFP','INTJ','INTP','ISFJ','ISFP','ISTJ','ISTP']
 
-
 def clean_text(text):
     regex = re.compile('[%s]' % re.escape('|'))
     text = regex.sub(" ", text)
@@ -21,6 +21,13 @@ def clean_text(text):
     words = words.translate(words.maketrans('', '', string.punctuation))
     return words
 
+def create_classifier_model():
+    """Create the exact same model architecture as training"""
+    input_layer = tf.keras.layers.Input(shape=(768,), name="bert_output")
+    x = tf.keras.layers.Dense(64, activation='relu')(input_layer)
+    x = tf.keras.layers.Dropout(0.3)(x)
+    output_layer = tf.keras.layers.Dense(16, activation='softmax', name='dense_output')(x) 
+    return tf.keras.models.Model(inputs=input_layer, outputs=output_layer)
 
 # Load BERT model and tokenizer
 print("Loading BERT model and tokenizer...")
@@ -29,43 +36,39 @@ try:
     bert_model = transformers.TFBertModel.from_pretrained("bert-base-uncased", use_safetensors=False)
     tokenizer = transformers.AutoTokenizer.from_pretrained('bert-base-uncased')
     
-    # Create classifier head layer
-    classifier = tf.keras.layers.Dense(16, activation='softmax', name='classifier')
+    # Create classifier head layer matching training
+    classifier_model = create_classifier_model()
     
-    # Try to load weights if they exist
-    # We'll build a simple sequential approach for the classifier
+    # Try to load weights
     try:
-        # Create a dummy model to load weights into
-        dummy_input = tf.keras.layers.Input(shape=(768,), name="bert_output")
-        dummy_pred = tf.keras.layers.Dense(16, activation='softmax')(dummy_input)
-        dummy_model = tf.keras.models.Model(inputs=dummy_input, outputs=dummy_pred)
-        dummy_model.load_weights("models/personality_model.h5", skip_mismatch=True, by_name=True)
-        
-        # Get the classifier weights
-        classifier.build((None, 768))
-        classifier.set_weights(dummy_model.layers[-1].get_weights())
-        print("✅ Loaded custom classifier weights!")
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        weights_path = os.path.join(base_dir, "models", "personality_model.h5")
+        classifier_model.load_weights(weights_path, skip_mismatch=True, by_name=True)
+        print("Loaded custom classifier weights!")
+        model_available = True
     except Exception as e:
-        print(f"⚠️  Could not load custom weights: {e}")
-        print("Using randomly initialized classifier (predictions will be random).")
-        classifier.build((None, 768))
+        print(f"Could not load custom weights: {e}")
+        print("CRITICAL WARNING: Model weights not found!")
+        print("Please run 'server/train_model.py' to fix this.")
+        classifier_model = None 
+        model_available = False
     
-    print("✅ Model and tokenizer initialized successfully!")
-    model_available = True
+    if model_available:
+        print("Model and weights initialized successfully!")
     
 except Exception as e:
-    print(f"❌ Error loading BERT model: {e}")
+    print(f"Error loading BERT model: {e}")
     bert_model = None
     tokenizer = None
-    classifier = None
+    classifier_model = None
     model_available = False
 
 
 def predict_type(text):
     """Predict personality type from text"""
     if not model_available:
-        print("⚠️  Model not available, returning default type")
-        return "INFP"  # Default fallback
+        print("Model not available, returning error message")
+        return "Model Weights Missing. See server/train_model.py"
     
     try:
         # Clean and tokenize text
@@ -87,8 +90,15 @@ def predict_type(text):
         cls_output = bert_output.last_hidden_state[:, 0, :]
         
         # Classify
-        predictions = classifier(cls_output)
-        type_ind = np.argmax(predictions.numpy())
+        predictions = classifier_model(cls_output)
+        probs = predictions.numpy()[0]
+        
+        with open("debug.log", "a") as f:
+            f.write(f"DEBUG: Input: {text[:50]}...\n")
+            f.write(f"DEBUG: Model Probabilities: {probs}\n")
+            f.write(f"DEBUG: Max Probability: {np.max(probs)} for index {np.argmax(probs)}\n")
+            
+        type_ind = np.argmax(probs)
         
         return per_types[type_ind]
         
@@ -122,20 +132,31 @@ def predict_tweet(username):
         
         bert_output = bert_model(encoding['input_ids'])
         cls_output = bert_output.last_hidden_state[:, 0, :]
-        predictions = classifier(cls_output)
+        predictions = classifier_model(cls_output)
         all_predictions.append(predictions.numpy()[0])
     
     tweet_vals = np.array(all_predictions)
+    # Find max type for each tweet
     tweet_ind = tweet_vals.argmax(axis=1)
-    per_op = per_types[stats.mode(tweet_ind).mode[0]]
+    
+    # Safe mode calculation
+    mode_res = stats.mode(tweet_ind, keepdims=True)
+    if hasattr(mode_res, 'mode'):
+        # Scipy >= 1.9 returns arrays in .mode
+        final_mode_idx = mode_res.mode[0]
+    else:
+         # Fallback for older scipy/numpy if structure differs
+        final_mode_idx = mode_res[0][0]
+        
+    per_op = per_types[final_mode_idx]
     
     # Calculate personality dimensions
     op_json = {}
     op_json["name"] = str(username)
     op_json["type"] = str(per_op)
-    et = np.sum(tweet_vals, axis=0)
+    et = np.sum(tweet_vals, axis=0) # Sum probabilities across all tweets
     summer = np.sum(et)
-    intro = np.sum(et[8:])/np.sum(et)*100
+    intro = np.sum(et[8:])/summer*100
     intui = np.sum(et[0:4]+et[8:12])/summer*100
     feeli = np.sum(et[0:2]+et[4:6] + et[8:10] + et[12:14])/summer*100
     judgi = np.sum(et[::2]/summer*100)
@@ -189,12 +210,19 @@ def predict_follow(username):
             
             bert_output = bert_model(encoding['input_ids'])
             cls_output = bert_output.last_hidden_state[:, 0, :]
-            predictions = classifier(cls_output)
+            predictions = classifier_model(cls_output)
             follower_preds.append(predictions.numpy()[0])
         
         tweet_vals = np.array(follower_preds)
         tweet_ind = tweet_vals.argmax(axis=1)
-        predicted_type = per_types[stats.mode(tweet_ind).mode[0]]
+        
+        mode_res = stats.mode(tweet_ind, keepdims=True)
+        if hasattr(mode_res, 'mode'):
+            final_mode_idx = mode_res.mode[0]
+        else:
+            final_mode_idx = mode_res[0][0]
+            
+        predicted_type = per_types[final_mode_idx]
         
         print(predicted_type)
         follow_json[str(i)] = predicted_type

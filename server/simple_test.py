@@ -13,7 +13,7 @@ print()
 try:
     print("Step 1: Importing predict_types module...")
     from predict_types import predict_type, per_types, model_available
-    print("✅ Module imported successfully!")
+    print("Module imported successfully!")
     print(f"   Model available: {model_available}")
     print(f"   Personality types: {len(per_types)} types")
     print()
@@ -24,7 +24,7 @@ try:
         print(f"   Sample: {sample_text[:60]}...")
         
         result = predict_type(sample_text)
-        print(f"✅ Prediction successful!")
+        print(f"Prediction successful!")
         print(f"   Predicted type: {result}")
         print()
         
@@ -41,14 +41,14 @@ try:
         
         print()
         print("=" * 80)
-        print("✅ All tests completed successfully!")
+        print("All tests completed successfully!")
         print("=" * 80)
     else:
-        print("⚠️  Model not available - cannot run predictions")
+        print("Model not available - cannot run predictions")
         print("   This is expected if model weights are not downloaded")
         
 except Exception as e:
-    print(f"❌ Error: {e}")
+    print(f"Error: {e}")
     import traceback
     traceback.print_exc()
     sys.exit(1)

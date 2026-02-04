@@ -18,7 +18,7 @@ print("[TEST 1] Module Import and Model Loading")
 print("-" * 80)
 try:
     from predict_types import predict_type, per_types, model_available, bert_model, tokenizer, classifier
-    print("✅ Successfully imported predict_types module")
+    print("Successfully imported predict_types module")
     print(f"   - Model Available: {model_available}")
     print(f"   - BERT Model: {'Loaded' if bert_model is not None else 'Not Loaded'}")
     print(f"   - Tokenizer: {'Loaded' if tokenizer is not None else 'Not Loaded'}")
@@ -27,7 +27,7 @@ try:
     print(f"   - Types: {', '.join(per_types)}")
     test1_pass = True
 except Exception as e:
-    print(f"❌ Failed to import module: {e}")
+    print(f"Failed to import module: {e}")
     test1_pass = False
     import sys
     sys.exit(1)
@@ -75,10 +75,10 @@ for i, sample in enumerate(test_samples, 1):
         
         predicted_type = predict_type(sample['text'])
         
-        print(f"   ✅ Predicted Type: {predicted_type}")
+        print(f"   Predicted Type: {predicted_type}")
         test2_results.append(predicted_type)
     except Exception as e:
-        print(f"   ❌ Error: {e}")
+        print(f"   Error: {e}")
         test2_pass = False
 
 print()
@@ -98,7 +98,7 @@ if test2_pass and len(test2_results) > 0:
     
     test3_pass = True
 else:
-    print("⚠️  Skipped - Test 2 did not complete successfully")
+    print("Skipped - Test 2 did not complete successfully")
     test3_pass = False
 
 print()
@@ -122,7 +122,7 @@ try:
         
     test4_pass = True
 except Exception as e:
-    print(f"❌ Error: {e}")
+    print(f"Error: {e}")
     test4_pass = False
 
 print()
@@ -141,9 +141,9 @@ test5_pass = True
 for name, text in edge_cases:
     try:
         result = predict_type(text)
-        print(f"✅ {name} ({len(text)} chars): {result}")
+        print(f"{name} ({len(text)} chars): {result}")
     except Exception as e:
-        print(f"❌ {name}: {e}")
+        print(f"{name}: {e}")
         test5_pass = False
 
 print()
@@ -165,7 +165,7 @@ passed = sum(1 for _, result in tests if result)
 total = len(tests)
 
 for test_name, result in tests:
-    status = "✅ PASS" if result else "❌ FAIL"
+    status = "PASS" if result else "FAIL"
     print(f"{status}: {test_name}")
 
 print()
@@ -173,7 +173,7 @@ print(f"Results: {passed}/{total} tests passed ({passed/total*100:.1f}%)")
 
 if not model_available:
     print()
-    print("⚠️  IMPORTANT NOTE:")
+    print("IMPORTANT NOTE:")
     print("   The model is using randomly initialized classifier weights.")
     print("   For accurate predictions, download BERT_base_model.h5 from:")
     print("   https://drive.google.com/file/d/1u2aKcmZsZZO0z8tNexbEo252cQti-lXo/view")
