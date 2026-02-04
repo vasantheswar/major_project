@@ -6,14 +6,17 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
   <title>TypeSense AI - AI Personality Prediction</title>
-  <meta content="Discover your MBTI personality type using TypeSense AI - powered by transformer-based deep learning" name="description">
+  <meta content="Discover your MBTI personality type using TypeSense AI - powered by transformer-based deep learning"
+    name="description">
   <meta content="MBTI, personality test, AI, BERT, personality prediction, transformer, TypeSense" name="keywords">
 
   <!-- Favicons -->
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/img/apple-touch-icon.png')}}">
 
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
 
   <!-- Vendor CSS Files -->
   <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/bootstrap/css/bootstrap.min.css')}}">
@@ -292,6 +295,7 @@
         opacity: 0;
         transform: translateY(20px);
       }
+
       to {
         opacity: 1;
         transform: translateY(0);
@@ -369,7 +373,9 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* Info Section */
@@ -456,7 +462,7 @@
       <ul class="nav-links">
         <li><a href="#hero">Home</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="http://127.0.0.1:5000/results">Research</a></li>
+        <li><a href="/results">Research</a></li>
       </ul>
     </div>
   </header>
@@ -478,7 +484,7 @@
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
               Try clicking a sample below or write your own text (minimum 50 characters)
             </p>
-            
+
             <!-- Sample Texts -->
             <div class="sample-texts">
               <button class="sample-btn" onclick="useSample(0)">Introverted Thinker</button>
@@ -486,12 +492,9 @@
               <button class="sample-btn" onclick="useSample(2)">Analytical Type</button>
             </div>
 
-            <textarea 
-              id="userText" 
-              class="text-input" 
+            <textarea id="userText" class="text-input"
               placeholder="I love spending time alone with my thoughts and ideas. Working on complex problems gives me energy, and I prefer making decisions based on logic and analysis rather than emotions..."
-              oninput="updateCharCount()"
-            ></textarea>
+              oninput="updateCharCount()"></textarea>
             <div class="char-counter">
               <span id="charCount">0</span> characters
             </div>
@@ -500,6 +503,8 @@
           <button class="predict-btn" onclick="predictPersonality()" id="predictBtn">
             Analyze My Personality
           </button>
+
+
 
           <!-- Loading State -->
           <div class="loading" id="loading">
@@ -519,11 +524,14 @@
             </div>
 
             <div style="text-align: center; margin-top: 2rem;">
-              <a href="http://127.0.0.1:5000/tweet_pred" style="color: var(--primary-light); text-decoration: none; font-weight: 600;">
-                View Detailed Dashboard →
-              </a>
+              <button onclick="viewDashboard()"
+                style="background: var(--gradient-1); color: white; border: none; padding: 1rem 2rem; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                📊 View Detailed Dashboard →
+              </button>
             </div>
           </div>
+
+
         </div>
       </div>
     </div>
@@ -534,9 +542,9 @@
     <div class="info-grid" data-aos="fade-up">
       <div class="info-card">
         <div class="info-icon">🧠</div>
-        <h3 class="info-title">Transformer-Powered AI</h3>
+        <h3 class="info-title">Transformer</h3>
         <p class="info-text">
-          TypeSense AI uses advanced transformer embeddings and deep sequence modeling to understand 
+          TypeSense AI uses advanced transformer embeddings and deep sequence modeling to understand
           the nuances of your writing style and personality traits with state-of-the-art accuracy.
         </p>
       </div>
@@ -545,7 +553,7 @@
         <div class="info-icon">🎯</div>
         <h3 class="info-title">16 Personality Types</h3>
         <p class="info-text">
-          Predicts your MBTI type based on four dimensions: Introversion/Extroversion, 
+          Predicts your MBTI type based on four dimensions: Introversion/Extroversion,
           Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.
         </p>
       </div>
@@ -554,7 +562,7 @@
         <div class="info-icon">⚡</div>
         <h3 class="info-title">Instant Analysis</h3>
         <p class="info-text">
-          Get your personality prediction in seconds. Our model has been trained on 
+          Get your personality prediction in seconds. Our model has been trained on
           thousands of text samples to provide accurate personality insights.
         </p>
       </div>
@@ -607,7 +615,7 @@
     // Predict personality
     async function predictPersonality() {
       const text = document.getElementById('userText').value.trim();
-      
+
       if (text.length < 50) {
         alert('Please enter at least 50 characters for better prediction accuracy.');
         return;
@@ -619,7 +627,7 @@
       document.getElementById('predictBtn').disabled = true;
 
       try {
-        const response = await fetch('http://127.0.0.1:5000/predict', {
+        const response = await fetch('/predict', {
           method: 'POST',
           headers: {
             'Accept': 'application/json',
@@ -629,9 +637,9 @@
         });
 
         const data = await response.json();
-        
-        // Display results
-        displayResults(data.type);
+
+        // Display results with explanation
+        displayResults(data.type, data.explanation);
       } catch (error) {
         console.error('Error:', error);
         alert('An error occurred. Please try again.');
@@ -642,11 +650,14 @@
       }
     }
 
+
+
+
     // Display results
-    function displayResults(type) {
+    function displayResults(type, explanation) {
       document.getElementById('personalityType').innerText = type;
       document.getElementById('personalityName').innerText = mbtiDescriptions[type] || 'Personality Type';
-      
+
       // Parse MBTI dimensions
       const dimensions = [
         { label: 'Energy', value: type[0], desc: type[0] === 'E' ? 'Extroversion' : 'Introversion' },
@@ -663,11 +674,32 @@
       `).join('');
 
       document.getElementById('dimensions').innerHTML = dimensionsHtml;
+
+      // Store prediction data in sessionStorage for dashboard
+      sessionStorage.setItem('personalityData', JSON.stringify({
+        type: type,
+        explanation: explanation,
+        timestamp: new Date().toISOString()
+      }));
+
       document.getElementById('results').classList.add('show');
 
       // Scroll to results
       document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+
+    // View Dashboard function
+    function viewDashboard() {
+      // Check if we have prediction data
+      const data = sessionStorage.getItem('personalityData');
+      if (data) {
+        window.location.href = '/dashboard';
+      } else {
+        alert('Please make a prediction first!');
+      }
+    }
+
+
 
     // Initialize AOS
     AOS.init({

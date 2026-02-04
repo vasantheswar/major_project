@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyze - TypeSense AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-card: #151a35;
+            --text: #e8eaf6;
+            --text-muted: #9ca3af;
+            --primary: #818cf8;
+            --primary-light: #a5b4fc;
+            --secondary: #f472b6;
+            --accent: #34d399;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar - Same as home.html */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            padding: 0 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .logo h1 {
+            font-size: 1.75rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 0 1rem;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(129, 140, 248, 0.1);
+            color: var(--primary-light);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-footer {
+            padding: 0 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1.5rem;
+            margin-top: auto;
+        }
+
+        .sidebar-footer p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 3rem;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+        }
+
+        /* Prediction Card */
+        .prediction-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Sample Texts */
+        .sample-texts {
+            margin-bottom: 2rem;
+        }
+
+        .sample-texts h3 {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+        }
+
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sample-btn {
+            padding: 0.75rem 1.25rem;
+            background: rgba(129, 140, 248, 0.1);
+            border: 1px solid rgba(129, 140, 248, 0.3);
+            border-radius: 12px;
+            color: var(--primary-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .sample-btn:hover {
+            background: rgba(129, 140, 248, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Input Area */
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 1.5rem;
+            background: var(--bg-dark);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.1);
+        }
+
+        .char-count {
+            text-align: right;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .predict-btn {
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .predict-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(129, 140, 248, 0.6);
+        }
+
+        .predict-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(129, 140, 248, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Results */
+        .results-container {
+            margin-top: 3rem;
+            padding: 3rem;
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .personality-type {
+            font-size: 5rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .personality-name {
+            font-size: 2rem;
+            color: var(--primary-light);
+        }
+
+        .mbti-dimensions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .dimension-card {
+            background: rgba(129, 140, 248, 0.1);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 2px solid rgba(129, 140, 248, 0.2);
+        }
+
+        .dimension-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .dimension-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        .dashboard-btn {
+            width: 100%;
+            padding: 1.25rem 2rem;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(129, 140, 248, 0.4);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: var(--gradient-1);
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 2rem 1rem;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .prediction-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="logo">
+            <h1>TypeSense AI</h1>
+            <p>Personality Insights</p>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="/" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Home</span>
+            </a>
+            <a href="/analyze" class="nav-item active">
+                <span class="nav-icon">🧠</span>
+                <span>Analyze</span>
+            </a>
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>© 2026 TypeSense AI</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h1 class="page-title" data-aos="fade-up">Analyze Your Personality</h1>
+        <p class="page-subtitle" data-aos="fade-up" data-aos-delay="100">Share your thoughts and let our AI discover
+            your MBTI type</p>
+
+        <div class="prediction-card" data-aos="fade-up" data-aos-delay="200">
+            <!-- Sample Texts -->
+            <div class="sample-texts">
+                <h3>💡 Try a Sample Text:</h3>
+                <div class="sample-grid">
+                    <button class="sample-btn" onclick="setSample(0)">Introverted Thinker</button>
+                    <button class="sample-btn" onclick="setSample(1)">Extroverted Feeler</button>
+                    <button class="sample-btn" onclick="setSample(2)">Analytical Type</button>
+                </div>
+            </div>
+
+            <!-- Text Input -->
+            <textarea id="userText"
+                placeholder="Tell us about yourself... What do you enjoy? How do you make decisions? What energizes you?"
+                oninput="updateCharCount()">
+I love spending time alone with my thoughts and working on complex problems. I prefer making decisions based on logic and data rather than emotions. I enjoy planning things in advance and having a structured approach to life.</textarea>
+            <div class="char-count" id="charCount">121 characters</div>
+
+            <!-- Predict Button -->
+            <button class="predict-btn" onclick="predictPersonality()" id="predictBtn">
+                🧠 Analyze My Personality
+            </button>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your personality...</p>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-container" id="results">
+            <div class="result-header">
+                <div class="personality-type" id="personalityType">INTJ</div>
+                <div class="personality-name" id="personalityName">The Architect</div>
+            </div>
+
+            <div class="mbti-dimensions" id="dimensions">
+                <!-- Dimensions will be populated here -->
+            </div>
+
+            <button onclick="viewDashboard()" class="dashboard-btn">
+                📊 View Detailed Dashboard →
+            </button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        // Sample texts
+        const samples = [
+            "I love spending time alone with my thoughts and working on complex problems. I prefer making decisions based on logic and data rather than emotions. I enjoy planning things in advance.",
+            "I get energized from being around people and love meeting new friends! I trust my gut feelings when making decisions and prefer to keep my options open rather than sticking to a strict plan.",
+            "I enjoy analyzing systems and finding logical solutions to problems. I'm very detail-oriented and objective in my approach to decision-making."
+        ];
+
+        // MBTI Descriptions
+        const mbtiDescriptions = {
+            'INTJ': 'The Architect',
+            'INTP': 'The Logician',
+            'ENTJ': 'The Commander',
+            'ENTP': 'The Debater',
+            'INFJ': 'The Advocate',
+            'INFP': 'The Mediator',
+            'ENFJ': 'The Protagonist',
+            'ENFP': 'The Campaigner',
+            'ISTJ': 'The Logistician',
+            'ISFJ': 'The Defender',
+            'ESTJ': 'The Executive',
+            'ESFJ': 'The Consul',
+            'ISTP': 'The Virtuoso',
+            'ISFP': 'The Adventurer',
+            'ESTP': 'The Entrepreneur',
+            'ESFP': 'The Entertainer'
+        };
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function setSample(index) {
+            document.getElementById('userText').value = samples[index];
+            updateCharCount();
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('userText').value;
+            document.getElementById('charCount').innerText = `${text.length} characters`;
+        }
+
+        async function predictPersonality() {
+            const text = document.getElementById('userText').value.trim();
+
+            if (text.length < 50) {
+                alert('Please enter at least 50 characters for better prediction accuracy.');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('predictBtn').disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ data: text })
+                });
+
+                const data = await response.json();
+
+                // Display results with explanation
+                displayResults(data.type, data.explanation);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            } finally {
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('predictBtn').disabled = false;
+            }
+        }
+
+        function displayResults(type, explanation) {
+            document.getElementById('personalityType').innerText = type;
+            document.getElementById('personalityName').innerText = mbtiDescriptions[type] || 'Personality Type';
+
+            // Parse MBTI dimensions
+            const dimensions = [
+                { label: 'Energy', value: type[0], desc: type[0] === 'E' ? 'Extroversion' : 'Introversion' },
+                { label: 'Information', value: type[1], desc: type[1] === 'S' ? 'Sensing' : 'Intuition' },
+                { label: 'Decisions', value: type[2], desc: type[2] === 'T' ? 'Thinking' : 'Feeling' },
+                { label: 'Lifestyle', value: type[3], desc: type[3] === 'J' ? 'Judging' : 'Perceiving' }
+            ];
+
+            const dimensionsHtml = dimensions.map(d => `
+        <div class="dimension-card">
+          <div class="dimension-label">${d.label}</div>
+          <div class="dimension-value">${d.desc}</div>
+        </div>
+      `).join('');
+
+            document.getElementById('dimensions').innerHTML = dimensionsHtml;
+
+            // Store prediction data in sessionStorage for dashboard
+            sessionStorage.setItem('personalityData', JSON.stringify({
+                type: type,
+                explanation: explanation,
+                timestamp: new Date().toISOString()
+            }));
+
+            document.getElementById('results').classList.add('show');
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // View Dashboard function
+        function viewDashboard() {
+            // Check if we have prediction data
+            const data = sessionStorage.getItem('personalityData');
+            if (data) {
+                window.location.href = '/dashboard';
+            } else {
+                alert('Please make a prediction first!');
+            }
+        }
+
+        // Initialize
+        updateCharCount();
+    </script>
+</body>
+
+</html>

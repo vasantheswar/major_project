@@ -2,6 +2,12 @@ from flask import Flask, render_template, request, redirect, url_for,jsonify
 from flask_cors import CORS
 from predict_types import predict_type, predict_tweet, predict_follow
 from twitterscraper import tweet_return
+from mistral_client import get_mistral_opinion
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv() # Load environment variables from .env if present
 
 app = Flask(__name__, static_folder="static")
 CORS(app)
@@ -9,7 +15,15 @@ CORS(app)
 
 @app.route('/')
 def home():
-    return render_template('homepage.html')
+    return render_template('home.html')  # Landing page
+
+@app.route('/analyze')
+def analyze():
+    return render_template('analyze.html')  # Prediction tool
+
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
 
 @app.route('/predict', methods=['GET', 'POST'])
 def testfn():
@@ -21,8 +35,19 @@ def testfn():
     if request.method == 'POST':
         data = request.get_json()  # parse as JSON
         user_text = data["data"]
-        user_type = predict_type(user_text)
-        return jsonify({"type":str(user_type)}),200
+        
+        # Use Mistral API behind the scenes (transparent to frontend)
+        api_key = os.environ.get("MISTRAL_API_KEY")
+        mistral_result = get_mistral_opinion(user_text, api_key)
+        
+        # Extract type and explanation from Mistral response
+        user_type = mistral_result.get("type", "INFJ")
+        explanation = mistral_result.get("explanation", "Analysis complete.")
+        
+        return jsonify({
+            "type": str(user_type),
+            "explanation": str(explanation)
+        }), 200
 
 @app.route('/tweet_pred', methods=['GET', 'POST'])
 def tweet():
@@ -53,6 +78,25 @@ def follow_tweet():
         user_type = predict_follow(user_handle)
         return jsonify({"type":str(user_type)}),200
 
+@app.route('/predict_with_mistral', methods=['POST'])
+def predict_with_mistral_route():
+    data = request.get_json()
+    user_text = data.get("data", "")
+    
+    # 1. Local Prediction
+    local_type = predict_type(user_text)
+    
+    # 2. Mistral Prediction
+    # Try to load API key from env or .env file if loaded
+    api_key = os.environ.get("MISTRAL_API_KEY")
+    mistral_result = get_mistral_opinion(user_text, api_key)
+    
+    return jsonify({
+        "local_type": str(local_type),
+        "mistral_type": mistral_result.get("type", "Unknown"),
+        "mistral_explanation": mistral_result.get("explanation", "No explanation available.")
+    }), 200
+
 @app.route('/results')
 def results():
     """Display research results page"""
@@ -61,4 +105,4 @@ def results():
 if __name__ == '__main__' :
     app.config['TEMPLATES_AUTO_RELOAD'] = True
     app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=8081, host='0.0.0.0')

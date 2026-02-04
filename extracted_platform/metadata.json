@@ -1,0 +1,5 @@
+
+{
+  "name": "Persona-AI: MBTI Prediction Platform",
+  "description": "An advanced personality trait prediction system based on the research paper 'Personality Trait Prediction from Text Using Transformer Embeddings and Deep Sequence Modeling Techniques'. It uses hybrid AI modeling to analyze text and determine Myers-Briggs Type Indicator (MBTI) profiles."
+}

@@ -1,0 +1,39 @@
+Total dataset size: 8675
+
+Class distribution in first 300 rows:
+type
+INFP    66
+INTP    56
+INFJ    50
+INTJ    38
+ENTP    20
+ENFP    19
+ENTJ    10
+ENFJ     9
+ISFP     9
+ISTP     9
+ISTJ     6
+ISFJ     5
+ESTP     2
+ESFP     1
+Name: count, dtype: int64
+
+Full dataset distribution:
+type
+INFP    1832
+INFJ    1470
+INTP    1304
+INTJ    1091
+ENTP     685
+ENFP     675
+ISTP     337
+ISFP     271
+ENTJ     231
+ISTJ     205
+ENFJ     190
+ISFJ     166
+ESTP      89
+ESFP      48
+ESFJ      42
+ESTJ      39
+Name: count, dtype: int64
