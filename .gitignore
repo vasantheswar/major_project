@@ -1,13 +1,12 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
-
-# C extensions
 *.so
-
-# Distribution / packaging
 .Python
+env/
+venv/
+ENV/
 build/
 develop-eggs/
 dist/
@@ -24,34 +23,24 @@ wheels/
 .installed.cfg
 *.egg
 
-# PyInstaller
-*.manifest
-*.spec
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
-
-# Flask stuff:
+# Flask
 instance/
 .webassets-cache
 
 # Environment variables
 .env
-*.env
+.env.local
+.env.production
 
-# Virtual environments
-venv/
-ENV/
-env/
-.venv
+# Logs
+*.log
+debug.log
+server_log.txt
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
 
 # IDE
 .vscode/
@@ -60,21 +49,14 @@ env/
 *.swo
 *~
 
-# OS
-.DS_Store
-Thumbs.db
+# Model files (if too large for git)
+# server/models/*.h5
+# server/models/*.keras
 
-# Twitter data
-server/twitter_data/
-twitter_data/
-
-# Model weights (too large for git)
-server/models/*.h5
-server/models/*.hdf5
-
-# Logs
-*.log
+# Test files
+test_results.txt
+__pycache__/
 
 # Temporary files
 *.tmp
-*.temp
+temp/

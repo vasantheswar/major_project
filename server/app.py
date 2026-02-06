@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for,jsonify
 from flask_cors import CORS
 from predict_types import predict_type, predict_tweet, predict_follow
 from twitterscraper import tweet_return
-from mistral_client import get_mistral_opinion
+from gemini_client import get_personality_prediction
 import os
 
 from dotenv import load_dotenv
@@ -36,13 +36,13 @@ def testfn():
         data = request.get_json()  # parse as JSON
         user_text = data["data"]
         
-        # Use Mistral API behind the scenes (transparent to frontend)
-        api_key = os.environ.get("MISTRAL_API_KEY")
-        mistral_result = get_mistral_opinion(user_text, api_key)
+        # Use Gemini API for personality prediction
+        api_key = os.environ.get("GEMINI_API_KEY")
+        gemini_result = get_personality_prediction(user_text, api_key)
         
-        # Extract type and explanation from Mistral response
-        user_type = mistral_result.get("type", "INFJ")
-        explanation = mistral_result.get("explanation", "Analysis complete.")
+        # Extract type and explanation from Gemini response
+        user_type = gemini_result.get("type", "INFJ")
+        explanation = gemini_result.get("explanation", "Analysis complete.")
         
         return jsonify({
             "type": str(user_type),
@@ -105,4 +105,6 @@ def results():
 if __name__ == '__main__' :
     app.config['TEMPLATES_AUTO_RELOAD'] = True
     app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
-    app.run(debug=True, port=8081, host='0.0.0.0')
+    # Use PORT from environment variable (for Railway/production) or default to 8081
+    port = int(os.environ.get('PORT', 8081))
+    app.run(debug=False, port=port, host='0.0.0.0')
